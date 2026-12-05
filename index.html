@@ -83,5 +83,6 @@ if(ios)showIb('Pour installer : touchez Partager, puis « Sur l\'écran d\'accue
 $('#ii').onclick=async()=>{ib.hidden=true;dp.prompt();await dp.userChoice;dp=null};
 $('#ix').onclick=()=>{ib.hidden=true;try{localStorage.setItem('ib',Date.now())}catch(e){}};
 addEventListener('appinstalled',()=>ib.hidden=true);
+setTimeout(()=>{if(!dp&&!ios&&ib.hidden)showIb('Pour installer : ouvrez le menu ⋮ de Chrome, puis « Installer l\'application » ou « Ajouter à l\'écran d\'accueil ».',false)},2500);
 init();
 </script></body></html>
