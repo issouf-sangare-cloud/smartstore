@@ -2,7 +2,7 @@
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f4fd8"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--b:#1f4fd8;--a:#ffb020;--bg:#f5f7fc;--t:#10172a;--m:#5b6585;--l:#dfe5f3}
-*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--t)}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--t)}
 header{background:var(--b);color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center;position:sticky;top:0;z-index:5}
 header h1{font-size:20px;margin:0;flex:1}header h1 b{color:var(--a)}
 button,input,select,textarea{font:inherit}input,select,textarea{width:100%;padding:10px;border:1px solid var(--l);border-radius:8px;background:#fff;margin:4px 0}
@@ -52,10 +52,10 @@ function open_(id){
  const p=P.find(x=>x.id==id),out=lim(p)&&p.stock<=0;
  $('#pd').innerHTML=`<div class="im" style="background-image:url('${p.image_url||''}')"></div><h2>${p.name}</h2><p>${p.description||''}</p><b>${F(p.price)}</b>
  ${p.variants?.length?`<select id="vr">${p.variants.map(v=>`<option>${v}</option>`).join('')}</select>`:''}
- <div class="row"><button onclick="pd.close()" style="background:#5b6585">Fermer</button><button ${out?'disabled':''} onclick="add(${p.id})">${out?'Épuisé':'Ajouter au panier'}</button></div>`;$('#pd').showModal()}
+ <p id="pm" style="color:#c0392b"></p><div class="row"><button onclick="pd.close()" style="background:#5b6585">Fermer</button><button ${out?'disabled':''} onclick="add(${p.id})">${out?'Épuisé':'Ajouter au panier'}</button></div>`;$('#pd').showModal()}
 function add(id){
  const p=P.find(x=>x.id==id),v=$('#vr')?.value||'',k=cart.find(i=>i.id==id&&i.v==v);
- if(k){if(lim(p)&&k.qty>=p.stock)return;k.qty++}else cart.push({id:p.id,name:p.name,price:p.price,kind:p.kind,v,qty:1});
+ if(k){if(lim(p)&&k.qty>=p.stock)return $('#pm').textContent='Stock maximum atteint pour ce produit.';k.qty++}else cart.push({id:p.id,name:p.name,price:p.price,kind:p.kind,v,qty:1});
  save();$('#pd').close()}
 function items(){
  $('#items').innerHTML=cart.map((i,x)=>`<div class="row"><span>${i.name} ${i.v}<br><small>${F(i.price)}</small></span><span><button onclick="qty(${x},-1)">-</button> ${i.qty} <button onclick="qty(${x},1)">+</button></span></div>`).join('')||'<p>Votre panier est vide.</p>';calc()}
