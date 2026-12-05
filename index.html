@@ -1,0 +1,74 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Smart Store (2S)</title>
+<style>
+:root{--b:#1f4fd8;--a:#ffb020;--bg:#f5f7fc;--t:#10172a;--m:#5b6585;--l:#dfe5f3}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--t)}
+header{background:var(--b);color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center;position:sticky;top:0;z-index:5}
+header h1{font-size:20px;margin:0;flex:1}header h1 b{color:var(--a)}
+button,input,select,textarea{font:inherit}input,select,textarea{width:100%;padding:10px;border:1px solid var(--l);border-radius:8px;background:#fff;margin:4px 0}
+button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;background:var(--b);color:#fff}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--a)}
+#cb{background:var(--a);color:#10172a;font-weight:700}
+main{max-width:1000px;margin:auto;padding:14px}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0}#chips button{background:#fff;color:var(--t);border:1px solid var(--l);white-space:nowrap}#chips .on{background:var(--b);color:#fff}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.card{background:#fff;border:1px solid var(--l);border-radius:10px;overflow:hidden;cursor:pointer;padding-bottom:10px}.card h3{font-size:15px;margin:8px 10px 2px}.card b{margin:0 10px;color:var(--b)}.card i{margin-left:8px;color:#c0392b;font-size:13px}
+.im{aspect-ratio:4/3;background:#e8edf9 center/cover}
+dialog{border:0;border-radius:12px;padding:16px;width:min(480px,94vw);max-height:90vh}dialog::backdrop{background:#0008}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0}.row button{padding:4px 10px}
+label.p{display:block;padding:6px 0}label.p input{width:auto;margin-right:8px}
+#msg{color:#c0392b}
+</style></head><body>
+<header><h1>Smart Store <b>(2S)</b></h1><button id="cb">Panier (<span id="n">0</span>)</button></header>
+<main><input id="q" type="search" placeholder="Rechercher un produit"><div id="chips"></div><div id="grid"></div></main>
+<dialog id="pd"></dialog>
+<dialog id="cd"><h2>Votre panier</h2><div id="items"></div>
+<input id="nm" placeholder="Nom complet"><input id="ph" type="tel" placeholder="Téléphone">
+<div id="zw"><select id="z"></select><textarea id="ad" rows="2" placeholder="Adresse de livraison"></textarea></div>
+<div><label class="p" id="pl"><input type="radio" name="pay" value="livraison">Paiement à la livraison</label>
+<label class="p"><input type="radio" name="pay" value="orange" checked>Orange Money</label>
+<label class="p"><input type="radio" name="pay" value="moov">Moov Money</label>
+<small id="mm"></small></div>
+<p><b>Total : <span id="tot"></span></b></p><p id="msg"></p>
+<div class="row"><button id="cl" style="background:#5b6585">Fermer</button><button id="go">Commander sur WhatsApp</button></div></dialog>
+<script src="data.js"></script>
+<script>
+const $=s=>document.querySelector(s),F=n=>(+n).toLocaleString('fr-FR')+' FCFA';
+let P=[],C=[],Z=[],ST={},cat=0,cart=[];try{cart=JSON.parse(localStorage.getItem('c2s')||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem('c2s',JSON.stringify(cart))}catch(e){}$('#n').textContent=cart.reduce((a,i)=>a+i.qty,0)};
+function init(){
+ const D=window.S2S||{};P=(D.products||[]).filter(p=>p.active!==false);C=D.categories||[];Z=D.zones||[];ST=D.settings||{};
+ $('#z').innerHTML='<option value="">Zone de livraison</option>'+Z.map(x=>`<option value="${x.id}">${x.name} (${F(x.fee)})</option>`).join('');save();draw()}
+function draw(){
+ const q=$('#q').value.toLowerCase();
+ $('#chips').innerHTML=[{id:0,name:'Tout'},...C].map(x=>`<button data-c="${x.id}" class="${x.id==cat?'on':''}">${x.name}</button>`).join('');
+ $('#grid').innerHTML=P.filter(p=>(!cat||p.category_id==cat)&&p.name.toLowerCase().includes(q)).map(p=>`<article class="card" data-p="${p.id}"><div class="im" style="background-image:url('${p.image_url||''}')"></div><h3>${p.name}</h3><b>${F(p.price)}</b>${p.kind=='physique'&&p.stock<=0?'<i>Épuisé</i>':''}</article>`).join('')||'<p>Aucun produit trouvé.</p>'}
+function open_(id){
+ const p=P.find(x=>x.id==id),out=p.kind=='physique'&&p.stock<=0;
+ $('#pd').innerHTML=`<div class="im" style="background-image:url('${p.image_url||''}')"></div><h2>${p.name}</h2><p>${p.description||''}</p><b>${F(p.price)}</b>
+ ${p.variants?.length?`<select id="vr">${p.variants.map(v=>`<option>${v}</option>`).join('')}</select>`:''}
+ <div class="row"><button onclick="pd.close()" style="background:#5b6585">Fermer</button><button ${out?'disabled':''} onclick="add(${p.id})">${out?'Épuisé':'Ajouter au panier'}</button></div>`;$('#pd').showModal()}
+function add(id){
+ const p=P.find(x=>x.id==id),v=$('#vr')?.value||'',k=cart.find(i=>i.id==id&&i.v==v);
+ if(k){if(p.kind=='physique'&&k.qty>=p.stock)return;k.qty++}else cart.push({id:p.id,name:p.name,price:p.price,kind:p.kind,v,qty:1});
+ save();$('#pd').close()}
+function items(){
+ $('#items').innerHTML=cart.map((i,x)=>`<div class="row"><span>${i.name} ${i.v}<br><small>${F(i.price)}</small></span><span><button onclick="qty(${x},-1)">-</button> ${i.qty} <button onclick="qty(${x},1)">+</button></span></div>`).join('')||'<p>Votre panier est vide.</p>';calc()}
+function qty(x,d){const i=cart[x],p=P.find(a=>a.id==i.id);if(d>0&&i.kind=='physique'&&i.qty>=p.stock)return;i.qty+=d;if(i.qty<1)cart.splice(x,1);save();items()}
+function calc(){
+ const phys=cart.some(i=>i.kind=='physique'),z=Z.find(x=>x.id==$('#z').value),sub=cart.reduce((a,i)=>a+i.price*i.qty,0),fee=phys&&z?z.fee:0;
+ $('#zw').hidden=!phys;$('#pl').hidden=!(phys&&z&&z.local);
+ if($('#pl').hidden&&$('input[name=pay]:checked').value=='livraison')document.querySelector('input[value=orange]').checked=true;
+ $('#mm').textContent=`Orange Money : ${ST.orange||'-'} / Moov Money : ${ST.moov||'-'}`;
+ $('#tot').textContent=F(sub+fee)+(fee?` (livraison ${F(fee)} incluse)`:'');return{phys,z,total:sub+fee}}
+async function order(){
+ const {phys,z,total}=calc(),pay=$('input[name=pay]:checked').value,m=t=>$('#msg').textContent=t;m('');
+ if(!cart.length)return m('Votre panier est vide.');
+ if(!$('#nm').value||!$('#ph').value)return m('Indiquez votre nom et votre téléphone.');
+ if(phys&&(!z||!$('#ad').value))return m('Choisissez une zone et indiquez votre adresse.');
+ const its=cart.map(({id,name,v,qty,price})=>({id,name,v,qty,price}));
+  const txt=`Commande Smart Store (2S)\nClient : ${$('#nm').value} (${$('#ph').value})\n`+its.map(i=>`- ${i.qty} x ${i.name} ${i.v}`).join('\n')+`\nTotal : ${F(total)}\nPaiement : ${pay}`+(phys?`\nLivraison : ${z.name}, ${$('#ad').value}`:'');
+ cart=[];save();location.href=`https://wa.me/${(ST.whatsapp||'').replace(/\D/g,'')}?text=${encodeURIComponent(txt)}`}
+$('#q').oninput=draw;$('#cb').onclick=()=>{items();$('#cd').showModal()};$('#cl').onclick=()=>$('#cd').close();$('#go').onclick=order;
+$('#z').onchange=calc;document.querySelectorAll('input[name=pay]').forEach(r=>r.onchange=calc);
+document.body.onclick=e=>{const c=e.target.closest('[data-c]'),p=e.target.closest('[data-p]');if(c){cat=+c.dataset.c;draw()}if(p)open_(p.dataset.p)};
+init();
+</script></body></html>
