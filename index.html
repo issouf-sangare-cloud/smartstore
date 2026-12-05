@@ -1,4 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Smart Store (2S)</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1f4fd8"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--b:#1f4fd8;--a:#ffb020;--bg:#f5f7fc;--t:#10172a;--m:#5b6585;--l:#dfe5f3}
 *{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--t)}
@@ -16,6 +17,7 @@ dialog{border:0;border-radius:12px;padding:16px;width:min(480px,94vw);max-height
 .row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0}.row button{padding:4px 10px}
 label.p{display:block;padding:6px 0}label.p input{width:auto;margin-right:8px}
 #msg{color:#c0392b}
+#ib{position:fixed;left:10px;right:10px;bottom:10px;background:#fff;border:1px solid var(--l);border-radius:12px;padding:12px;box-shadow:0 4px 18px #0003;z-index:9;gap:8px;align-items:center;flex-wrap:wrap}#ib:not([hidden]){display:flex}
 </style></head><body>
 <header><h1>Smart Store <b>(2S)</b></h1><button id="cb">Panier (<span id="n">0</span>)</button></header>
 <main><input id="q" type="search" placeholder="Rechercher un produit"><div id="chips"></div><div id="grid"></div></main>
@@ -29,6 +31,7 @@ label.p{display:block;padding:6px 0}label.p input{width:auto;margin-right:8px}
 <small id="mm"></small></div>
 <p><b>Total : <span id="tot"></span></b></p><p id="msg"></p>
 <div class="row"><button id="cl" style="background:#5b6585">Fermer</button><button id="go">Commander sur WhatsApp</button></div></dialog>
+<div id="ib" hidden><span id="it" style="flex:1;min-width:180px"></span><button id="ii">Installer</button><button id="ix" style="background:#5b6585">Plus tard</button></div>
 <script src="data.js"></script>
 <script>
 const $=s=>document.querySelector(s),F=n=>(+n).toLocaleString('fr-FR')+' FCFA';
@@ -71,5 +74,14 @@ async function order(){
 $('#q').oninput=draw;$('#cb').onclick=()=>{items();$('#cd').showModal()};$('#cl').onclick=()=>$('#cd').close();$('#go').onclick=order;
 $('#z').onchange=calc;document.querySelectorAll('input[name=pay]').forEach(r=>r.onchange=calc);
 document.body.onclick=e=>{const c=e.target.closest('[data-c]'),p=e.target.closest('[data-p]');if(c){cat=+c.dataset.c;draw()}if(p)open_(p.dataset.p)};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let dp=null;const ib=$('#ib'),stand=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const skip=()=>{try{return Date.now()-localStorage.getItem('ib')<6048e5}catch(e){return false}};
+function showIb(t,btn){if(stand||skip())return;$('#it').textContent=t;$('#ii').hidden=!btn;ib.hidden=false}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;showIb('Installez Smart Store (2S) sur votre écran d\'accueil.',true)});
+if(ios)showIb('Pour installer : touchez Partager, puis « Sur l\'écran d\'accueil ».',false);
+$('#ii').onclick=async()=>{ib.hidden=true;dp.prompt();await dp.userChoice;dp=null};
+$('#ix').onclick=()=>{ib.hidden=true;try{localStorage.setItem('ib',Date.now())}catch(e){}};
+addEventListener('appinstalled',()=>ib.hidden=true);
 init();
 </script></body></html>
