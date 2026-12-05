@@ -17,6 +17,7 @@ dialog{border:0;border-radius:12px;padding:16px;width:min(480px,94vw);max-height
 .row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0}.row button{padding:4px 10px}
 label.p{display:block;padding:6px 0}label.p input{width:auto;margin-right:8px}
 #msg{color:#c0392b}
+#wa{position:fixed;right:14px;bottom:14px;background:#25d366;color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:999px;box-shadow:0 4px 14px #0003;z-index:8}
 #ib{position:fixed;left:10px;right:10px;bottom:10px;background:#fff;border:1px solid var(--l);border-radius:12px;padding:12px;box-shadow:0 4px 18px #0003;z-index:9;gap:8px;align-items:center;flex-wrap:wrap}#ib:not([hidden]){display:flex}
 </style></head><body>
 <header><h1>Smart Store <b>(2S)</b></h1><button id="cb">Panier (<span id="n">0</span>)</button></header>
@@ -31,6 +32,7 @@ label.p{display:block;padding:6px 0}label.p input{width:auto;margin-right:8px}
 <small id="mm"></small></div>
 <p><b>Total : <span id="tot"></span></b></p><p id="msg"></p>
 <div class="row"><button id="cl" style="background:#5b6585">Fermer</button><button id="go">Commander sur WhatsApp</button></div></dialog>
+<a id="wa" hidden target="_blank" rel="noopener">WhatsApp</a>
 <div id="ib" hidden><span id="it" style="flex:1;min-width:180px"></span><button id="ii">Installer</button><button id="ix" style="background:#5b6585">Plus tard</button></div>
 <script src="data.js"></script>
 <script>
@@ -40,6 +42,7 @@ let P=[],C=[],Z=[],ST={},cat=0,cart=[];try{cart=JSON.parse(localStorage.getItem(
 const save=()=>{try{localStorage.setItem('c2s',JSON.stringify(cart))}catch(e){}$('#n').textContent=cart.reduce((a,i)=>a+i.qty,0)};
 function init(){
  const D=window.S2S||{};P=(D.products||[]).filter(p=>p.active!==false);C=D.categories||[];Z=D.zones||[];ST=D.settings||{};
+ const w=(ST.whatsapp||'').replace(/\D/g,'');if(w){$('#wa').href='https://wa.me/'+w+'?text='+encodeURIComponent('Bonjour Smart Store (2S), j\'ai une question.');$('#wa').hidden=false}
  $('#z').innerHTML='<option value="">Zone de livraison</option>'+Z.map(x=>`<option value="${x.id}">${x.name} (${F(x.fee)})</option>`).join('');save();draw()}
 function draw(){
  const q=$('#q').value.toLowerCase();
