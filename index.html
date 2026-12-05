@@ -32,6 +32,7 @@ label.p{display:block;padding:6px 0}label.p input{width:auto;margin-right:8px}
 <script src="data.js"></script>
 <script>
 const $=s=>document.querySelector(s),F=n=>(+n).toLocaleString('fr-FR')+' FCFA';
+const lim=p=>p.kind=='physique'&&p.stock!=null&&p.stock!=='';
 let P=[],C=[],Z=[],ST={},cat=0,cart=[];try{cart=JSON.parse(localStorage.getItem('c2s')||'[]')}catch(e){}
 const save=()=>{try{localStorage.setItem('c2s',JSON.stringify(cart))}catch(e){}$('#n').textContent=cart.reduce((a,i)=>a+i.qty,0)};
 function init(){
@@ -40,19 +41,19 @@ function init(){
 function draw(){
  const q=$('#q').value.toLowerCase();
  $('#chips').innerHTML=[{id:0,name:'Tout'},...C].map(x=>`<button data-c="${x.id}" class="${x.id==cat?'on':''}">${x.name}</button>`).join('');
- $('#grid').innerHTML=P.filter(p=>(!cat||p.category_id==cat)&&p.name.toLowerCase().includes(q)).map(p=>`<article class="card" data-p="${p.id}"><div class="im" style="background-image:url('${p.image_url||''}')"></div><h3>${p.name}</h3><b>${F(p.price)}</b>${p.kind=='physique'&&p.stock<=0?'<i>Épuisé</i>':''}</article>`).join('')||'<p>Aucun produit trouvé.</p>'}
+ $('#grid').innerHTML=P.filter(p=>(!cat||p.category_id==cat)&&p.name.toLowerCase().includes(q)).map(p=>`<article class="card" data-p="${p.id}"><div class="im" style="background-image:url('${p.image_url||''}')"></div><h3>${p.name}</h3><b>${F(p.price)}</b>${lim(p)&&p.stock<=0?'<i>Épuisé</i>':''}</article>`).join('')||'<p>Aucun produit trouvé.</p>'}
 function open_(id){
- const p=P.find(x=>x.id==id),out=p.kind=='physique'&&p.stock<=0;
+ const p=P.find(x=>x.id==id),out=lim(p)&&p.stock<=0;
  $('#pd').innerHTML=`<div class="im" style="background-image:url('${p.image_url||''}')"></div><h2>${p.name}</h2><p>${p.description||''}</p><b>${F(p.price)}</b>
  ${p.variants?.length?`<select id="vr">${p.variants.map(v=>`<option>${v}</option>`).join('')}</select>`:''}
  <div class="row"><button onclick="pd.close()" style="background:#5b6585">Fermer</button><button ${out?'disabled':''} onclick="add(${p.id})">${out?'Épuisé':'Ajouter au panier'}</button></div>`;$('#pd').showModal()}
 function add(id){
  const p=P.find(x=>x.id==id),v=$('#vr')?.value||'',k=cart.find(i=>i.id==id&&i.v==v);
- if(k){if(p.kind=='physique'&&k.qty>=p.stock)return;k.qty++}else cart.push({id:p.id,name:p.name,price:p.price,kind:p.kind,v,qty:1});
+ if(k){if(lim(p)&&k.qty>=p.stock)return;k.qty++}else cart.push({id:p.id,name:p.name,price:p.price,kind:p.kind,v,qty:1});
  save();$('#pd').close()}
 function items(){
  $('#items').innerHTML=cart.map((i,x)=>`<div class="row"><span>${i.name} ${i.v}<br><small>${F(i.price)}</small></span><span><button onclick="qty(${x},-1)">-</button> ${i.qty} <button onclick="qty(${x},1)">+</button></span></div>`).join('')||'<p>Votre panier est vide.</p>';calc()}
-function qty(x,d){const i=cart[x],p=P.find(a=>a.id==i.id);if(d>0&&i.kind=='physique'&&i.qty>=p.stock)return;i.qty+=d;if(i.qty<1)cart.splice(x,1);save();items()}
+function qty(x,d){const i=cart[x],p=P.find(a=>a.id==i.id);if(d>0&&lim(p)&&i.qty>=p.stock)return;i.qty+=d;if(i.qty<1)cart.splice(x,1);save();items()}
 function calc(){
  const phys=cart.some(i=>i.kind=='physique'),z=Z.find(x=>x.id==$('#z').value),sub=cart.reduce((a,i)=>a+i.price*i.qty,0),fee=phys&&z?z.fee:0;
  $('#zw').hidden=!phys;$('#pl').hidden=!(phys&&z&&z.local);
