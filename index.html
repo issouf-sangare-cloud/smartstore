@@ -48,7 +48,7 @@ function init(){
  if(/[?&]apercu/.test(location.search)||!(D.products||[]).length){try{const L=JSON.parse(localStorage.getItem('s2s')||'null');if(L&&(L.products||[]).length){D=L;$('#lc').textContent='Aperçu local : ces produits ne sont visibles que sur cet appareil. Dans l\'admin, onglet Publier, téléchargez data.js et remplacez celui de votre hébergement pour que vos clients les voient.';$('#lc').hidden=false}}catch(e){}}
  P=(D.products||[]).filter(p=>p.active!==false);C=D.categories||[];Z=D.zones||[];ST=D.settings||{};
  if(P.length){const left={};cart=cart.filter(i=>{const p=P.find(a=>a.id==i.id);if(!p)return false;i.name=p.name;i.price=p.price;i.kind=p.kind;if(lim(p)){left[p.id]??=Math.max(+p.stock,0);i.qty=Math.min(i.qty,left[p.id]);left[p.id]-=i.qty}return i.qty>0})}
- const w=(ST.whatsapp||'').replace(/\D/g,'');if(w){$('#wa').href='https://wa.me/'+w+'?text='+encodeURIComponent('Bonjour Smart Store (2S), j\'ai une question.');$('#wa').hidden=false}
+ const w=(ST.whatsapp||'').replace(/\D/g,'');if(w){$('#wa').href='https://wa.me/'+w+'?text='+encodeURIComponent(ST.msg||'Bonjour Smart Store (2S), j\'ai une question.');$('#wa').hidden=false}
  $('#z').innerHTML='<option value="">Zone de livraison</option>'+Z.map(x=>`<option value="${x.id}">${esc(x.name)} (${F(x.fee)})</option>`).join('');save();draw()}
 function draw(){
  const q=$('#q').value.toLowerCase().trim();
